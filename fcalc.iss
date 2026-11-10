@@ -2,8 +2,9 @@
 
 [Setup]
 AppName=fcalc
-AppVerName=fcalc (Scientific formula calculator) 2.227 files
-VersionInfoVersion=2.227
+AppVerName=fcalc (Scientific formula calculator) 2.228 files
+VersionInfoVersion=2.228
+AppVersion=2.228
 AppContact=http://dorlov.no-ip.com
 DefaultDirName={autopf}\FC
 DefaultGroupName=fcalc

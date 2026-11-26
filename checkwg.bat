@@ -1,0 +1,1 @@
+winget search dimorlus.APIcalc

@@ -435,14 +435,16 @@ solution. Polynomial $degree > 4$: use Durand-Kerner method (numerical).
 	```
 	See also: [clcpoly()](#regression-calculation)
 * **run("script.txt")**: Run [script](scripts.md). Can be used as operand: 
-```
-	plot(run("sin.txt"), 0, 2 pi, x)
-```	
+
+	```	plot(run("sin.txt"), 0, 2 pi, x)```	
+
 	sin.txt:
-```	
+
+	```
 	sin(x)
 	RET
-```	
+    ```	
+
 * **eval("expr")**: Evaluate string as expression.
 ---
 
@@ -745,6 +747,7 @@ V_sns:=[(10); (0)]; ang:=pi/4;V_global:= rot2(ang) V_sns → [(7.071); (7.071)]
 ```
 
 $$\begin{cases} 2x - 3y = -4 \\\\ 3x - 2y = -1 \end{cases} \Rightarrow \begin{pmatrix} x \\\\ y \end{pmatrix} = \begin{pmatrix} 1 \\\\ 2 \end{pmatrix}$$
+
 ```
 ;;From consts.txt:
 ;; Solves a system of linear equations A*X = B (returns vector X)

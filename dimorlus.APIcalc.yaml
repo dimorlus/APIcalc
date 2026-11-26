@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://aka.ms
+PackageIdentifier: dimorlus.APIcalc
+PackageName: APIcalc
+PackageVersion: 2.228
+PackageLocale: en-US
+Publisher: Dima Orlov
+Author: Dima Orlov
+License: Freeware
+ShortDescription: A scientific formula calculator with both GUI and CLI versions, built using pure Win32 API.
+Moniker: apicalc
+Tags:
+  - calculator
+  - math
+  - scientific
+  - formula
+  - win32
+  - fcalc
+  - ccalc
+Protocols:
+  - ccalc
+InstallerType: inno
+Scope: machine
+Architectures:
+  - x64
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/dimorlus/APIcalc/releases/download/v2.228L/fcalc_w10+64_std_dll_setup.exe
+    InstallerSha256: 4aa39099a2fd2614e064af1cb52f84d3619fa9c1e40ab307d5393fda2711b908 # ВНИМАНИЕ: Замените на реальный SHA256 вашего .exe certutil -hashfile "Setup\fcalc_w10+64_std_dll_setup.exe" SHA256
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+      SilentWithProgress: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+    AppsAndFeaturesEntries:
+      - InstallerType: inno
+        RegistryKeySubKey: fcalc_is1
+ManifestType: singleton
+ManifestVersion: 1.6.0

@@ -444,7 +444,6 @@ solution. Polynomial $degree > 4$: use Durand-Kerner method (numerical).
 	sin(x)
 	RET
     ```	
-
 * **eval("expr")**: Evaluate string as expression.
 ---
 

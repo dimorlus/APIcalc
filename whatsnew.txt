@@ -1,3 +1,6 @@
+08.12.26 (2.229)
+* The help file has been recompiled; it should now display better on high-resolution screens.
+
 10.11.26 (2.228)
 * Added a version that is visible in `winget list`.
  

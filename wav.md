@@ -68,6 +68,7 @@ Generates a WAV audio file from a mathematical expression.
 	{trng(f,t) per:=1/f; sl:=f*(t%per);1+4*if(sl<.5,sl-.5,.5-sl)}
 	{pwm(f,q,t) per:=1/f; if(f*(t%per)>q,-1,1)}
 ```
+
 ---
 
 ## WAV Operations
@@ -205,6 +206,7 @@ Reads a normalized sample value from a WAV object at a specific time.
     duration := 1.0
     reversed := play(ewav(w, duration-t), 0, duration, t)
 ```
+
 ---
 
 ## FFT Analysis
@@ -557,6 +559,7 @@ save("step1_original.bmp", img1)
 save("step2_enhanced.bmp", img2)
 save("step3_modulated.bmp", img3)
 ```
+
 ---
 
 ## Technical Details
@@ -617,6 +620,7 @@ Example:
     w := play(sin(t*2*pi*440), 0, 2.5, t)
     ;; Displays: w = WAV(2.500s,44100Hz,1ch)
 ```
+
 ---
 
 ## Future Enhancements

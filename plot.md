@@ -104,6 +104,7 @@ plot(exp(-t/10)*sin(t), 0, 50, t)
 ;; Transfer function magnitude 
 plot(abs(1/(1+i2 pi*f/1k)), 1, 100k, f)
 ```
+
 ---
 
 ## Polar Plots
@@ -158,6 +159,7 @@ plotpol(1+2cos(t), 0, 2 pi, t)
 ;; Circle: r = constant 
 plotpol(3, 0, 2*pi, t)
 ```
+
 ---
 
 ## Parametric Plots
@@ -222,6 +224,7 @@ plotxy(cos(t)/(1+sin(t)^2), sin(t)cos(t)/(1+sin(t)^2), 0, 2*pi, t)
 ;; Butterfly curve 
 plotxy(sin(t)(exp(cos(t))-2cos(4t)-sin(t/12)^5), cos(t)(exp(cos(t))-2cos(4t)-sin(t/12)^5), 0, 12*pi, t)
 ```
+
 ---
 
 ## Logarithmic Plots
@@ -516,6 +519,7 @@ fplotsmith("antenna.bmp", 75 + i2 pi f 5u, 1M, 30M, f)
 ;; With matching network 
 oplotsmith("antenna.bmp", 75 + i2 pi f 5u + 1/(i2 pi f 200p), 1M, 30M, f)
 ```
+
 ---
 
 ## Common Parameters
@@ -591,6 +595,7 @@ plotxy((5+3)cos(t)-3cos((5/3+1)*t), (5+3)sin(t)-3sin((5/3+1)t), 0, 6*pi, t)
 ;; Hypotrochoid 
 plotxy((3-1)cos(t)+1cos((3-1)*t/1), (3-1)sin(t)-1sin((3-1)t/1), 0, 2*pi, t)
 ```
+
 ---
 
 ## Tips and Best Practices

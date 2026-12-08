@@ -4,7 +4,7 @@ pause
 :nocntr
 type ver.h
 pause
-
+echo %time%
 REM === MSVC: standalone + CLI (x64) ===
 "c:\Program Files\Microsoft Visual Studio\18\Professional\MSBuild\Current\Bin\MSBuild.exe" calc_std.vcxproj /p:Configuration=Release /p:Platform=x64 /t:Rebuild
 "c:\Program Files\Microsoft Visual Studio\18\Professional\MSBuild\Current\Bin\MSBuild.exe" ccalc\ccalc.vcxproj /p:Configuration=Release /p:Platform=x64 /t:Build
@@ -27,8 +27,8 @@ for /d %%D in ("c:\Program Files\Microsoft Visual Studio\18\Professional\VC\Tool
 REM === DLL-based EXEs (link against calclib.lib) ===
 "c:\Program Files\Microsoft Visual Studio\18\Professional\MSBuild\Current\Bin\MSBuild.exe" ccalc\ccalc_dll.vcxproj /p:Configuration=Release /p:Platform=x64 /t:Build
 "c:\Program Files\Microsoft Visual Studio\18\Professional\MSBuild\Current\Bin\MSBuild.exe" calc_dll.vcxproj /p:Configuration=Release /p:Platform=x64 /t:Build
-
-pause
+echo %time%
+rem pause
 cd BCB
 "C:\Program Files (x86)\Borland\CBuilder6\Bin\make.exe" -fccalc.mak -B
 "C:\Program Files (x86)\Borland\CBuilder6\Bin\make.exe" -ffcalc.mak -B
@@ -36,9 +36,9 @@ call clean.bat
 cd ..
 call clean.bat
 call direxe1 > exelist.md
-
+echo %time%
 echo "Compile setup packages"
-pause
+rem pause
 "C:\Program Files\Inno Setup 7\ISCC.exe" fcalc_w10+64_std_dll.iss
 "C:\Program Files\Inno Setup 7\ISCC.exe" fcalc.iss
 "C:\Program Files\Inno Setup 7\ISCC.exe" fcalc_w10+64.iss
@@ -46,6 +46,7 @@ pause
 cd BCB
 "C:\Program Files (x86)\Inno Setup 5\ISCC.exe" fcalc.iss
 cd..
+echo %time%
 echo "Run setup"
 pause
 .\Setup\fcalc_w10+64_std_dll_setup.exe

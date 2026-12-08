@@ -1,10 +1,10 @@
 ### STD win32 float64 (fcalc_setup32.exe)
-ccalc.exe - 315392 bytes<br>
-fcalc.exe - 352256 bytes
+ccalc.exe - 312320 bytes<br>
+fcalc.exe - 349184 bytes
 
 ### STD win64 float64 (fcalc_setup.exe, fcalc_w10+64_setup.exe, fcalc_w10+64_std_dll_setup.exe) 
-ccalc.exe - 317952 bytes<br>
-fcalc.exe - 355840 bytes
+ccalc.exe - 315904 bytes<br>
+fcalc.exe - 354304 bytes
 
 ### GCC win64 float128 (fcalc_w10+64_std_dll_setup.exe)
 ccalc.exe - 751616 bytes<br>

@@ -388,7 +388,7 @@ The last variable in the initial conditions is the one being solved for:
   calc(z^2+z+1, z:=0+1i)   →  |1|(90`0'0") 0+1i
   ```
 * **integral/integr(expr, from, to, var)**: Numerical integration using adaptive Gauss-Kronrod G7/K15 method:
-  $$\int_{-5}^{5} e^{-x^2}\,dx = \sqrt{\pi} \approx 1.7725$$
+   $$\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}; \quad \int_{-5}^{5} e^{-x^2}\,dx \approx \sqrt{\pi}  \approx 1.7725$$
 
   ```
   integr(exp(-(x^2)), -5, 5, x)  →  1.772453850902790   ;; sqrt(pi)
@@ -764,7 +764,9 @@ F1:=[(10, 5, 0)]; F2:=[(0, 10, 5)];degr:=angle(F1, F2)/deg → 66.42182152179818
 V_sns:=[(10); (0)]; ang:=pi/4;V_global:= rot2(ang) V_sns → [(7.071); (7.071)]
 ```
 
-$$\begin{cases} 2x - 3y = -4 \\\\ 3x - 2y = -1 \end{cases} \Rightarrow \begin{pmatrix} x \\\\ y \end{pmatrix} = \begin{pmatrix} 1 \\\\ 2 \end{pmatrix}$$
+$$
+\begin{cases} 2x - 3y = -4 \\ 3x - 2y = -1 \end{cases} \Rightarrow \begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}; \quad \begin{pmatrix} 2 & -3 \\ 3 & -2 \end{pmatrix}^{-1} \times \begin{pmatrix} -4 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}
+$$
 
 ```
 ;;From consts.txt:

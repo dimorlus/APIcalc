@@ -765,7 +765,7 @@ V_sns:=[(10); (0)]; ang:=pi/4;V_global:= rot2(ang) V_sns → [(7.071); (7.071)]
 ```
 
 $$
-\begin{cases} 2x - 3y = -4 \\ 3x - 2y = -1 \end{cases} \Rightarrow \begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}; \quad \begin{pmatrix} 2 & -3 \\ 3 & -2 \end{pmatrix}^{-1} \times \begin{pmatrix} -4 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}
+\begin{cases} 2x - 3y = -4 \\\\ 3x - 2y = -1 \end{cases} \Rightarrow \begin{pmatrix} x \\\\ y \end{pmatrix} = \begin{pmatrix} 1 \\\\ 2 \end{pmatrix}; \quad \begin{pmatrix} 2 & -3 \\\\ 3 & -2 \end{pmatrix}^{-1} \times \begin{pmatrix} -4 \\\\ -1 \end{pmatrix} = \begin{pmatrix} 1 \\\\ 2 \end{pmatrix}
 $$
 
 ```

@@ -1,9 +1,9 @@
 ; -- TesterAll.iss --
 [Setup]
 AppName=fcalc
-AppVerName=fcalc (Scientific formula calculator) 2.229 files
-VersionInfoVersion=2.229
-AppVersion=2.229
+AppVerName=fcalc (Scientific formula calculator) 2.230 files
+VersionInfoVersion=2.230
+AppVersion=2.230
 AppContact=http://dorlov.no-ip.com
 DefaultDirName={autopf}\FC
 DefaultGroupName=fcalc

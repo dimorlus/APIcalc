@@ -488,28 +488,12 @@ float__t calculator::Integr (const char *expr, t_symbol tag)
 
    if (tag == tsINTEGR)
     {
-     {
-      if (!isname (svar))
-       {
-        errorf (pos, "Invalid variable name");
-        delete child;
-        return result_fval = qnan;
-       }
-      child->addfvar (svar, vfrom);
-      float__t fvx = child->evaluate_f (sexpr); // evaluate the function for
-                                           // the syntax check before starting the integration
-      if ((isnan (fvx)|| isinf(fvx)) && child->errt () == teMath) 
-       {
-        fvx = 0; // treat math error at the starting point as zero (e.g. sin(x)/x at x=0)
-       }
-      else
-      if (isnan (fvx) || child->err[0])
-       {
-        errorf (pos, "%s", child->err);
-        delete child;
-        return result_fval = qnan;
-       }
-     }
+     if (!isname (svar))
+      {
+       errorf (pos, "Invalid variable name");
+       delete child;
+       return result_fval = qnan;
+      }
 
      GKResult gkresult = gkAdaptive (child,
                                      sexpr,     // expression
@@ -523,7 +507,8 @@ float__t calculator::Integr (const char *expr, t_symbol tag)
                                      1000);     // maximum calls
      if (!gkresult.ok)
       {
-       errorf (pos, "Integration failed");
+       if (child->err[0]) errorf (pos, "%s", child->err);
+       else errorf (pos, "Integration failed");
        delete child;
        return result_fval = qnan;
       }
@@ -531,136 +516,63 @@ float__t calculator::Integr (const char *expr, t_symbol tag)
     }
    else if (tag == tsSUM)
     {
-     uint64_t init_ms = GetTickCount64 ();
+     uint64_t init_ms        = GetTickCount64 ();
      uint64_t last_gui_check = 0;
-     float__t fvx  = (float__t)0.0L;
-     int_t AllCnt            = 0; // total number of points to evaluate (for progress)
-     int_t Cnt               = 0; // counter for progress
-     uint8_t progress        = 0;
+     bool descending         = vfrom > vto;
+     bool named_counter      = isname (svar);
+     float__t all_cnt = named_counter ? floor (descending ? vfrom - vto : vto - vfrom) + 1 : 0;
+     float__t cnt = 0;
+     float__t sum = 0;
+     uint8_t progress = 0;
 
-     // initial evaluation 
-     float__t sum = child->evaluate_f (sexpr); // evaluate the function for
-                                               // the syntax check before starting the integration
-     if (isnan (sum) || isinf (sum))
+     do
       {
-       sum = (float__t)0.0L; // treat math error at the starting point as zero (e.g. sin(x)/x at x=0)
-      }
-
-     if (isname (svar)) sum = (float__t)0.0L; // for previouse compatibility
-
-     if (vfrom > vto)
-      {
-       AllCnt = (int_t)(vfrom - vto + 1);
-       if (CalcTime (sexpr, svar, vfrom, AllCnt, child) < 0.5L)
-        AllCnt = 0; // Skip progress if too fast
-       do
+       if (check_break (init_ms, last_gui_check) != brNONE)
         {
-         if (check_break (init_ms, last_gui_check) != brNONE)
-          {
-           delete child;
-           return result_fval = qnan;
-          }
+         delete child;
+         return result_fval = qnan;
+        }
+       if (named_counter) child->addfvar (svar, vfrom);
+       else if (ProgressFn) ProgressFn (255);
 
-         if (isname(svar)) 
+       float__t fvx = child->evaluate_f (sexpr);
+       if ((isnan (fvx) || isinf (fvx)) && child->errt () == teMath)
+        fvx = 0;
+       else if (isnan (fvx) || child->err[0])
+        {
+         errorf (pos, "%s", child->err);
+         delete child;
+         return result_fval = qnan;
+        }
+       sum += fvx;
+
+       if (named_counter)
+        {
+         cnt++;
+         if (ProgressFn && !isinf (all_cnt) && GetTickCount64 () - init_ms >= 500)
           {
-           child->addfvar (svar, vfrom);
-           vfrom -= (float__t)1.0L; // decrement by 1 for summation
-          }
-         else
-          {
-           vfrom = child->evaluate_f (svar);
-           if (child->errt () == teSyntax && child->err[0])
+           uint8_t prg = cnt >= all_cnt ? 100 : (uint8_t)((cnt / all_cnt) * 100);
+           if (prg > progress)
             {
-             errorf (pos, "%s", child->err);
-             delete child;
-             return result_fval = qnan;
+             progress = prg;
+             ProgressFn (progress);
             }
           }
-         fvx = child->evaluate_f (sexpr); 
-         if ((isnan (fvx) || isinf (fvx)) && child->errt () == teMath)
-          {
-           fvx = 0; // treat math error at the starting point as zero (e.g. sin(x)/x at x=0)
-          }
-         else
-         if (isnan (fvx) || child->err[0])
+         vfrom += descending ? (float__t)-1.0L : (float__t)1.0L;
+        }
+       else
+        {
+         vfrom = child->evaluate_f (svar);
+         if (isnan (vfrom) || child->err[0])
           {
            errorf (pos, "%s", child->err);
            delete child;
            return result_fval = qnan;
           }
-         sum += fvx;
-
-         if (AllCnt)
-          {
-           Cnt++;
-           uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-           if (prg > progress)
-            {
-             progress = prg;
-             if (ProgressFn) ProgressFn (progress);
-            }
-          }
-
         }
-       while (vfrom >= vto);
       }
-     else
-      {
-       AllCnt = (int_t)(vto - vfrom + 1);
-       if (CalcTime (sexpr, svar, vfrom, AllCnt, child) < 0.5L)
-        AllCnt = 0; // Skip progress if too fast
-
-       do
-        {
-         if (check_break (init_ms, last_gui_check) != brNONE)
-          {
-           delete child;
-           return result_fval = qnan;
-          }
-
-         if (isname (svar))
-          {
-           child->addfvar (svar, vfrom);
-           vfrom += (float__t)1.0L; // increment by 1 for summation
-          }
-         else
-          {
-           vfrom =child->evaluate_f (svar);
-           if (child->errt ()== teSyntax && child->err[0])
-            {
-             errorf (pos, "%s", child->err);
-             delete child;
-             return result_fval = qnan;
-            }
-          }
-         fvx = child->evaluate_f (sexpr); 
-         if ((isnan (fvx) || isinf (fvx)) && child->errt () == teMath)
-          {
-           fvx = 0; // treat math error at the starting point as zero (e.g. sin(x)/x at x=0)
-          }
-         else
-         if (isnan (fvx) || child->err[0])
-          {
-           errorf (pos, "%s", child->err);
-           delete child;
-           return result_fval = qnan;
-          }
-         sum += fvx;
-
-         if (AllCnt)
-          {
-           Cnt++;
-           uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-           if (prg > progress)
-            {
-             progress = prg;
-             if (ProgressFn) ProgressFn (progress);
-            }
-          }
-
-        }
-       while (vfrom <= vto);
-      }
+     while (descending ? vfrom >= vto : vfrom <= vto);
+     if (!named_counter && ProgressFn) ProgressFn (254);
      result = sum;
     }
    else
@@ -721,123 +633,83 @@ bool calculator::For (const char *expr, value &res)
      return false;
     }
    {
-    float__t fvx            = (float__t)0.0L;
     uint64_t init_ms        = GetTickCount64 ();
     uint64_t last_gui_check = 0;
-    int_t AllCnt = 0; // total number of points to evaluate (for progress)
-    int_t Cnt    = 0;                           // counter for progress
+    bool descending         = vfrom > vto;
+    bool named_counter      = isname (svar);
+    float__t all_cnt = named_counter ? floor (descending ? vfrom - vto : vto - vfrom) + 1 : 0;
+    float__t cnt = 0;
     uint8_t progress = 0;
+    value last_res;
 
-    if (vfrom > vto)
+    do
      {
-      AllCnt = (int_t)(vfrom - vto + 1);
-      if (CalcTime (sexpr, svar, vfrom, AllCnt, child) < 0.5L)
-       AllCnt = 0; // Skip progress if too fast
-
-      do
+      if (check_break (init_ms, last_gui_check) != brNONE)
        {
-        if (check_break (init_ms, last_gui_check) != brNONE)
+        freevar (last_res);
+        delete child;
+        result_fval = qnan;
+        return false;
+       }
+
+      if (named_counter) child->addfvar (svar, vfrom);
+      else if (ProgressFn) ProgressFn (255);
+      float__t fvx = child->evaluate_f (sexpr);
+      if (isnan (fvx) || child->err[0])
+       {
+        errorf (pos, "%s", child->err);
+        freevar (last_res);
+        delete child;
+        result_fval = qnan;
+        return false;
+       }
+
+      if (named_counter)
+       {
+        cnt++;
+        if (ProgressFn && !isinf (all_cnt) && GetTickCount64 () - init_ms >= 500)
          {
+          uint8_t prg = cnt >= all_cnt ? 100 : (uint8_t)((cnt / all_cnt) * 100);
+          if (prg > progress)
+           {
+            progress = prg;
+            ProgressFn (progress);
+           }
+         }
+        vfrom += descending ? (float__t)-1.0L : (float__t)1.0L;
+       }
+      else
+       {
+        // The step expression overwrites the child's result, so save the loop body's result.
+        freevar (last_res);
+        GetChildRes (child, last_res);
+        if (last_res.tag == tvERR)
+         {
+          freevar (last_res);
           delete child;
           result_fval = qnan;
           return false;
          }
-
-        if (isname (svar))
-         {
-          child->addfvar (svar, vfrom);
-          vfrom -= (float__t)1.0L; // decrement by 1
-         }
-        else
-         {
-          vfrom = child->evaluate_f (svar);
-          if (child->errt () == teSyntax && child->err[0])
-           {
-            errorf (pos, "%s", child->err);
-            delete child;
-            result_fval = qnan;
-            return false;
-           }
-         }
-
-        fvx = child->evaluate_f (sexpr); // evaluate the function for
-                                         // the syntax check before starting the integration
-        if (AllCnt)
-         {
-          Cnt++;
-          uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-          if (prg > progress)
-           {
-            progress = prg;
-            if (ProgressFn) ProgressFn (progress);
-           }
-         }
-
-        if (isnan (fvx) || child->err[0])
+        vfrom = child->evaluate_f (svar);
+        if (isnan (vfrom) || child->err[0])
          {
           errorf (pos, "%s", child->err);
+          freevar (last_res);
           delete child;
           result_fval = qnan;
           return false;
          }
        }
-      while (vfrom >= vto);
      }
+    while (descending ? vfrom >= vto : vfrom <= vto);
+
+    if (named_counter) GetChildRes (child, res);
     else
      {
-      do
-       {
-        AllCnt = (int_t)(vto - vfrom + 1);
-        if (CalcTime (sexpr, svar, vfrom, AllCnt, child) < 0.5L)
-         AllCnt = 0; // Skip progress if too fast
-        if (check_break (init_ms, last_gui_check) != brNONE)
-         {
-          delete child;
-          result_fval = qnan;
-          return qnan;
-         }
-
-        if (isname (svar))
-         {
-          child->addfvar (svar, vfrom);
-          vfrom += (float__t)1.0L; // increment by 1
-         }
-        else
-         {
-          vfrom = child->evaluate_f (svar);
-          if (child->errt () == teSyntax && child->err[0])
-           {
-            errorf (pos, "%s", child->err);
-            delete child;
-            result_fval = qnan;
-            return false;
-           }
-         }
-        fvx = child->evaluate_f (sexpr); // evaluate the function for
-                                         // the syntax check before starting the integration
-        if (AllCnt)
-         {
-          Cnt++;
-          uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-          if (prg > progress)
-           {
-            progress = prg;
-            if (ProgressFn) ProgressFn (progress);
-           }
-         }
-
-        if (isnan (fvx) || child->err[0])
-         {
-          errorf (pos, "%s", child->err);
-          delete child;
-          result_fval = qnan;
-          return false;
-         }
-       }
-      while (vfrom <= vto);
+      res = last_res;
+      if (ProgressFn) ProgressFn (254);
      }
    }
-   GetChildRes (child, res);
    delete child;
    return true;
   }
@@ -889,7 +761,7 @@ bool calculator::While (const char *expr, value &res)
       {
        delete child;
        result_fval = qnan;
-       return qnan;
+       return false;
       }
      if (ProgressFn) ProgressFn (255);
      fexpr = child->evaluate_f (sexpr);

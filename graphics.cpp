@@ -514,7 +514,7 @@ bool calculator::PlotPolar (bmpdraw *bmp, PlotParams &params)
  float__t circumference = 2.0 * M_PI * (available_size / 2);
  float__t step          = (angle_to - angle_from) / (circumference / 4.0); // ~4 pixels per step
  
- int_t AllCnt = (int_t)((angle_to - angle_from) / step) * 2; // total number of points to evaluate (for progress)
+ int_t AllCnt = ((int_t)((angle_to - angle_from) / step) + 1) * 2;
  int_t Cnt              = 0;         // counter for progress
  uint8_t progress       = 0;
 
@@ -526,7 +526,6 @@ bool calculator::PlotPolar (bmpdraw *bmp, PlotParams &params)
 
  // First pass: find maximum radius
  float__t angle = angle_from;
- if (CalcTime (params.sexpr, params.svar, angle, AllCnt, child) < 0.5L) AllCnt = 0; // Skip progress if too fast
  do
   {
    if (check_break (init_ms, last_gui_check) != brNONE)
@@ -536,17 +535,7 @@ bool calculator::PlotPolar (bmpdraw *bmp, PlotParams &params)
 
    child->addfvar (params.svar, angle);
    float__t r = child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    if (!isnan (r) && isChildResReal (child))
     {
@@ -587,17 +576,7 @@ bool calculator::PlotPolar (bmpdraw *bmp, PlotParams &params)
     }
    child->addfvar (params.svar, angle);
    float__t r = child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    if (!isnan (r) && isChildResReal (child))
     {
@@ -745,12 +724,9 @@ bool calculator::PlotCartesian (bmpdraw *bmp, PlotParams &params)
  uint64_t init_ms        = GetTickCount64 ();
  uint64_t last_gui_check = 0;
 
- int_t AllCnt    = (int_t)((vto - vfrom) / step) * 2; // total number of points to evaluate (for progress)
+ int_t AllCnt    = ((int_t)((vto - vfrom) / step) + 1) * 2;
  int_t Cnt       = 0;                                 // counter for progress
  uint8_t progress = 0;
-
- if (CalcTime (params.sexpr, params.svar, vfrom, AllCnt, child) < 0.5L)
-  AllCnt = 0; // Skip progress if too fast
 
  // First pass: find ymin/ymax
  for (int pass = 0; pass < 2; pass++)
@@ -764,17 +740,7 @@ bool calculator::PlotCartesian (bmpdraw *bmp, PlotParams &params)
 
      child->addfvar (params.svar, vfrom);
      float__t fvx = child->evaluate_f (params.sexpr);
-
-     if (AllCnt)
-      {
-       Cnt++;
-       uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-       if (prg > progress)
-        {
-         progress = prg;
-         if (ProgressFn) ProgressFn (progress);
-        }
-      }
+     ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
      if (isnan (fvx) && child->errt () == teSyntax)
       {
@@ -1011,12 +977,9 @@ bool calculator::PlotParametric (bmpdraw *bmp, PlotParams &params)
  uint64_t init_ms        = GetTickCount64 ();
  uint64_t last_gui_check = 0;
  
- int_t AllCnt    = (int_t)((t_to - t_from) / step) * 2; // total number of points to evaluate (for progress)
+ int_t AllCnt    = ((int_t)((t_to - t_from) / step) + 1) * 2;
  int_t Cnt       = 0;                                 // counter for progress
  uint8_t progress = 0;
-
- if (CalcTime (params.sexpr, params.svar, t_from, AllCnt, child) < 0.5L)
-  AllCnt = 0; // Skip progress if too fast
 
  // First pass: find bounding box
  float__t t = t_from;
@@ -1027,17 +990,7 @@ bool calculator::PlotParametric (bmpdraw *bmp, PlotParams &params)
    child->addfvar (params.svar, t);
 
    float__t x = child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    if (!(isnan (x) && child->errt () == teMath))
     {
@@ -1152,17 +1105,7 @@ bool calculator::PlotParametric (bmpdraw *bmp, PlotParams &params)
    child->addfvar (params.svar, t);
 
    float__t x   = child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    bool x_valid = true;
    if (isnan (x) && child->errt () == teMath)
@@ -1344,8 +1287,8 @@ bool calculator::PlotLogarithmic (bmpdraw *bmp, PlotParams &params)
 
  // Calculate step
  float__t step = (vto - vfrom) / ((width - 2 * padding) * 10);
- 
- int_t AllCnt    = (int_t)((vto - vfrom) / step) * 2; // total number of points to evaluate (for progress)
+
+ int_t AllCnt    = ((int_t)((vto - vfrom) / step) + 1) * 2;
  int_t Cnt       = 0;                                 // counter for progress
  uint8_t progress = 0;
 
@@ -1357,26 +1300,13 @@ bool calculator::PlotLogarithmic (bmpdraw *bmp, PlotParams &params)
  // First pass: find min/max, skipping invalid values
  float__t x = vfrom;
 
- if (CalcTime (params.sexpr, params.svar, vfrom, AllCnt, child) < 0.5L)
-  AllCnt = 0; // Skip progress if too fast
-
  do
   {
    if (check_break (init_ms, last_gui_check) != brNONE) return false;
 
    child->addfvar (params.svar, x);
    float__t y = child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    // Skip NaN and complex results
    if (!(isnan (y) && child->errt () == teMath))
@@ -1496,17 +1426,7 @@ bool calculator::PlotLogarithmic (bmpdraw *bmp, PlotParams &params)
 
    child->addfvar (params.svar, x);
    float__t y = child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    bool valid = true;
    if (isnan (y) && child->errt () == teMath)
@@ -1829,7 +1749,7 @@ bool calculator::PlotSmith (bmpdraw *bmp, PlotParams &params)
  uint64_t init_ms        = GetTickCount64 ();
  uint64_t last_gui_check = 0;
  
- int_t AllCnt    = (int_t)((vto - vfrom) / step); // total number of points to evaluate (for progress)
+ int_t AllCnt    = (int_t)((vto - vfrom) / step) + 1;
  int_t Cnt       = 0;                                 // counter for progress
  uint8_t progress = 0;
 
@@ -1852,9 +1772,6 @@ bool calculator::PlotSmith (bmpdraw *bmp, PlotParams &params)
  float__t param        = vfrom;
  bool has_valid_points = false;
 
- if (CalcTime (params.sexpr, params.svar, vfrom, AllCnt, child) < 0.5L)
-  AllCnt = 0; // Skip progress if too fast
-
  do
   {
    if (check_break (init_ms, last_gui_check) != brNONE) return false;
@@ -1863,17 +1780,7 @@ bool calculator::PlotSmith (bmpdraw *bmp, PlotParams &params)
 
    // Evaluate impedance (can be complex)
    child->evaluate_f (params.sexpr);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    float__t z_re = child->get_re_res ();
    float__t z_im = child->get_im_res ();
@@ -2692,11 +2599,10 @@ bool calculator::CreateWav (char *sexpr, char *svar, float__t vfrom, float__t vt
  float__t step_pass1 = duration / (numSamples / 2);
  float__t t          = vfrom;
 
- int_t AllCnt = numSamples + numSamples / 2; // total number of points to evaluate (for progress)
+ int_t AllCnt = (int_t)numSamples + numSamples / 2; // total number of points to evaluate (for progress)
  int_t Cnt    = 0;                           // counter for progress 
  uint8_t progress = 0;
 
- if (CalcTime (sexpr, svar, vfrom, AllCnt, child) < 0.5L) AllCnt = 0; // Skip progress if too fast
  for (uint32_t i = 0; i < numSamples / 2; i++)
   {
    if (check_break (init_ms, last_gui_check) != brNONE)
@@ -2707,16 +2613,7 @@ bool calculator::CreateWav (char *sexpr, char *svar, float__t vfrom, float__t vt
 
    child->addfvar (svar, t);
    float__t fvx = child->evaluate_f (sexpr);
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
    if (isnan (fvx) && child->errt () == teSyntax)
     {
      errorf (pos, "%s", child->err);
@@ -2752,16 +2649,7 @@ bool calculator::CreateWav (char *sexpr, char *svar, float__t vfrom, float__t vt
 
    child->addfvar (svar, t);
    float__t fvx = child->evaluate_f (sexpr);
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
 
    if (isnan (fvx) && child->errt () == teSyntax)
     {
@@ -3517,28 +3405,10 @@ bool calculator::HarmonicsToWav (value &harmonics, float__t duration, value &res
  // First pass: find maximum absolute value
  float__t maxAbs = 0.0L;
 
- int_t AllCnt    = numSamples * 2; // total number of points to evaluate (for progress)
- int_t Cnt       = 0;                           // counter for progress
+ int_t AllCnt    = (int_t)numSamples * 2;
+ int_t Cnt       = 0;
  uint8_t progress = 0;
-
- //if (duration < (float__t)1.5L) AllCnt = 0;
-
- {
-  LARGE_INTEGER frequency;
-  LARGE_INTEGER start;
-  LARGE_INTEGER end;
-  // Get the ticks per second
-  QueryPerformanceFrequency (&frequency);
-  // Start timing
-  QueryPerformanceCounter (&start);
-
-  (void)Abs(HarmSum (harmonics, 0.0L)); // warm up
-  // End timing
-  QueryPerformanceCounter (&end);
-  // Calculate elapsed time in seconds
-  double CalcTime = AllCnt * ((double)(end.QuadPart - start.QuadPart)) / frequency.QuadPart;
-  if (CalcTime < 0.5L) AllCnt = 0; // if it takes less than 0.5 seconds, don't show progress)
- }
+ uint64_t init_ms = GetTickCount64 ();
 
  for (uint32_t i = 0; i < numSamples; i++)
   {
@@ -3550,18 +3420,7 @@ bool calculator::HarmonicsToWav (value &harmonics, float__t duration, value &res
 
    float__t absVal = Abs (value);
    if (absVal > maxAbs) maxAbs = absVal;
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
-
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
   }
 
  // Determine normalization scale
@@ -3609,18 +3468,7 @@ bool calculator::HarmonicsToWav (value &harmonics, float__t duration, value &res
    if (value < -1.0L) value = -1.0L;
 
    samples[i] = (int16_t)(value * 32767.0L);
-
-   if (AllCnt)
-    {
-     Cnt++;
-     uint8_t prg = (uint8_t)((Cnt * 100) / AllCnt);
-     if (prg > progress)
-      {
-       progress = prg;
-       if (ProgressFn) ProgressFn (progress);
-      }
-    }
-
+   ReportProgress (++Cnt, AllCnt, init_ms, progress);
   }
 
  res.tag  = tvWAV;

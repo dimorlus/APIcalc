@@ -1,3 +1,8 @@
+23.12.26 (2.30)
+- Fixed a bug in the `for` loop logic, present since version 2.23
+- Removed extra evaluations from progress estimation in sum, plots and WAV generation, and an
+  unused endpoint evaluation in integration. Custom-step for and sum loops show indeterminate progress.
+
 08.12.26 (2.229)
 * The help file has been recompiled; it should now display better on high-resolution screens.
 

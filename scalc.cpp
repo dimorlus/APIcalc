@@ -969,21 +969,16 @@ t_br_result calculator::check_break (uint64_t init_ms, uint64_t last_gui_check)
  return brNONE;
 }
 
-double calculator::CalcTime (char *sexpr, char *svar, float__t vfrom, int_t cnt, calculator *child)
+void calculator::ReportProgress (int_t count, int_t total, uint64_t init_ms, uint8_t &progress)
 {
- LARGE_INTEGER frequency;
- LARGE_INTEGER start;
- LARGE_INTEGER end;
- // Get the ticks per second
- QueryPerformanceFrequency (&frequency);
- // Start timing
- QueryPerformanceCounter (&start);
- child->addfvar (svar, vfrom);
- float__t fvx = child->evaluate_f (sexpr);
- // End timing
- QueryPerformanceCounter (&end);
- // Calculate elapsed time in seconds
- return cnt * ((double)(end.QuadPart - start.QuadPart)) / frequency.QuadPart;
+ if (!ProgressFn || total <= 0 || GetTickCount64 () - init_ms < 500) return;
+ double fraction = (double)count / (double)total;
+ uint8_t prg = fraction >= 1.0 ? 100 : (uint8_t)(fraction * 100);
+ if (prg > progress)
+  {
+   progress = prg;
+   ProgressFn (progress);
+  }
 }
 
 #pragma endregion
